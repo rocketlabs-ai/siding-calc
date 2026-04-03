@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Siding Cost Calculator — 20-Year Total Cost of Ownership</title>
+<meta name="description" content="Compare vinyl, fiber cement, and engineered wood siding costs over 20 years. Installation, maintenance, insurance — see which saves you the most.">
+<meta property="og:title" content="Siding Cost Calculator — Which Siding Saves You the Most?">
+<meta property="og:description" content="20-year total cost comparison for vinyl, fiber cement, and engineered wood siding.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f8f9fb;--white:#ffffff;--text:#1a1d23;--muted:#6b7280;--dim:#9ca3af;
+  --border:#e5e7eb;--blue:#2563eb;--blue-light:#eff6ff;
+  --green:#059669;--green-light:#ecfdf5;
+  --orange:#d97706;--orange-light:#fffbeb;
+  --radius:12px;
+}
+html{font-size:16px}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;line-height:1.6}
+.container{max-width:960px;margin:0 auto;padding:24px 16px 80px}
+
+header{text-align:center;padding:40px 0 32px}
+h1{font-size:clamp(1.6rem,4vw,2.2rem);font-weight:800;letter-spacing:-.5px;margin-bottom:8px;color:var(--text)}
+.subtitle{color:var(--muted);font-size:.95rem;max-width:500px;margin:0 auto}
+
+/* Input section */
+.input-card{
+  background:var(--white);border:1px solid var(--border);border-radius:var(--radius);
+  padding:28px 32px;margin-bottom:28px;box-shadow:0 1px 3px rgba(0,0,0,.04);
+}
+.input-card h2{font-size:1.05rem;font-weight:700;margin-bottom:16px;color:var(--text)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:12px}
+.form-group label{display:block;font-size:.82rem;font-weight:600;color:var(--muted);margin-bottom:6px}
+input[type="number"],select{
+  width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;
+  padding:10px 14px;color:var(--text);font-size:.9rem;outline:none;font-family:'Inter',sans-serif;
+}
+input:focus,select:focus{border-color:var(--blue)}
+
+.btn{
+  background:var(--blue);color:#fff;border:none;border-radius:8px;
+  padding:12px 28px;font-weight:700;font-size:.95rem;cursor:pointer;
+  font-family:'Inter',sans-serif;transition:all .15s;
+}
+.btn:hover{filter:brightness(1.1)}.btn:active{transform:scale(.97)}
+
+/* Results */
+.results{display:none}
+.compare-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px}
+
+.option-card{
+  background:var(--white);border:2px solid var(--border);border-radius:var(--radius);
+  padding:24px;text-align:center;position:relative;box-shadow:0 1px 3px rgba(0,0,0,.04);
+  transition:border-color .2s;
+}
+.option-card.winner{border-color:var(--green)}
+.winner-badge{
+  position:absolute;top:-12px;left:50%;transform:translateX(-50%);
+  background:var(--green);color:#fff;font-size:.7rem;font-weight:700;
+  padding:4px 14px;border-radius:20px;letter-spacing:.5px;text-transform:uppercase;
+}
+.option-name{font-size:1rem;font-weight:700;margin-bottom:2px}
+.option-brand{font-size:.78rem;color:var(--muted);margin-bottom:16px}
+.option-total{font-size:2rem;font-weight:800;color:var(--text);line-height:1}
+.option-total-label{font-size:.75rem;color:var(--muted);margin-bottom:16px}
+.option-detail{text-align:left;font-size:.82rem;border-top:1px solid var(--border);padding-top:12px}
+.detail-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(0,0,0,.04)}
+.detail-row:last-child{border-bottom:none}
+.detail-label{color:var(--muted)}
+.detail-value{font-weight:600}
+.option-monthly{
+  margin-top:12px;padding:8px;border-radius:6px;font-size:.82rem;font-weight:600;text-align:center;
+}
+.monthly-blue{background:var(--blue-light);color:var(--blue)}
+.monthly-green{background:var(--green-light);color:var(--green)}
+.monthly-orange{background:var(--orange-light);color:var(--orange)}
+
+/* Chart */
+.chart-section{
+  background:var(--white);border:1px solid var(--border);border-radius:var(--radius);
+  padding:28px 32px;margin-bottom:28px;box-shadow:0 1px 3px rgba(0,0,0,.04);
+}
+.chart-section h3{font-size:1rem;font-weight:700;margin-bottom:20px}
+.chart{display:flex;align-items:flex-end;gap:24px;height:220px;justify-content:center;padding:0 20px}
+.bar-group{display:flex;flex-direction:column;align-items:center;flex:1;max-width:180px}
+.bar-stack{width:100%;display:flex;flex-direction:column;justify-content:flex-end;height:180px}
+.bar-seg{width:100%;border-radius:4px 4px 0 0;min-height:2px;transition:height .4s ease}
+.bar-install{background:var(--blue)}
+.bar-maint{background:var(--orange);border-radius:0}
+.bar-ins{background:var(--green);border-radius:0 0 0 0}
+.bar-label{font-size:.78rem;font-weight:600;margin-top:8px;text-align:center}
+.bar-amount{font-size:.82rem;font-weight:700;margin-bottom:4px;text-align:center}
+.chart-legend{display:flex;gap:16px;justify-content:center;margin-top:16px;font-size:.78rem;color:var(--muted)}
+.legend-dot{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:4px;vertical-align:middle}
+
+/* CTA */
+.cta{
+  background:linear-gradient(135deg,#1e40af,#2563eb);color:#fff;
+  border-radius:var(--radius);padding:32px;text-align:center;margin-top:28px;
+}
+.cta h3{font-size:1.2rem;font-weight:700;margin-bottom:8px}
+.cta p{font-size:.92rem;opacity:.9;margin-bottom:16px}
+.cta-phone{
+  display:inline-block;font-size:1.3rem;font-weight:800;color:#fff;
+  text-decoration:none;background:rgba(255,255,255,.15);
+  padding:12px 28px;border-radius:8px;transition:background .2s;
+}
+.cta-phone:hover{background:rgba(255,255,255,.25)}
+.cta-sub{font-size:.75rem;opacity:.7;margin-top:8px}
+
+footer{text-align:center;margin-top:40px;padding-top:20px;border-top:1px solid var(--border);font-size:.78rem;color:var(--dim)}
+
+@media(max-width:700px){
+  .compare-grid{grid-template-columns:1fr}
+  .form-row{grid-template-columns:1fr}
+  .chart{height:auto;flex-direction:column;align-items:stretch}
+  .bar-group{flex-direction:row;gap:8px;max-width:100%}
+  .bar-stack{height:40px;flex-direction:row;width:auto;flex:1}
+  .bar-seg{height:100%;min-width:2px;min-height:auto;border-radius:4px 0 0 4px}
+  .bar-maint{border-radius:0}.bar-ins{border-radius:0 4px 4px 0}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Siding Cost Calculator</h1>
+    <p class="subtitle">Compare the real 20-year cost of vinyl, fiber cement, and engineered wood siding.</p>
+  </header>
+
+  <div class="input-card">
+    <h2>Your Home</h2>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="sqft">Home Square Footage</label>
+        <input type="number" id="sqft" value="2000" min="500" max="10000" step="100">
+      </div>
+      <div class="form-group">
+        <label for="currentSiding">Current Siding</label>
+        <select id="currentSiding">
+          <option value="none">None / New Build</option>
+          <option value="wood">Wood</option>
+          <option value="vinyl" selected>Vinyl</option>
+          <option value="aluminum">Aluminum</option>
+          <option value="fiber_cement">Fiber Cement</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn" onclick="calculate()">Calculate 20-Year Cost</button>
+  </div>
+
+  <div id="results" class="results">
+    <div id="compareGrid" class="compare-grid"></div>
+    <div id="chartSection" class="chart-section">
+      <h3>20-Year Cost Breakdown</h3>
+      <div id="chart" class="chart"></div>
+      <div class="chart-legend">
+        <span><span class="legend-dot" style="background:var(--blue)"></span>Installation</span>
+        <span><span class="legend-dot" style="background:var(--orange)"></span>Maintenance</span>
+        <span><span class="legend-dot" style="background:var(--green)"></span>Insurance Savings</span>
+      </div>
+    </div>
+
+    <div class="cta">
+      <h3>Ready for a free siding quote?</h3>
+      <p>Nations Choice Exteriors — serving Northern Virginia since 2008.</p>
+      <a href="tel:+15715063609" class="cta-phone">(571) 506-3609</a>
+      <div class="cta-sub">Free estimates. Licensed & insured. Financing available.</div>
+    </div>
+  </div>
+
+  <footer>Built by Rocket Labs AI for Nations Choice Exteriors</footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const SIDING = {
+  vinyl: {
+    name: 'Vinyl', brand: 'Standard Vinyl',
+    costPerSqft: 5.50, // installed
+    maintPerYear: 0.15, // per sqft
+    lifespan: 25,
+    insuranceDiscount: 0, // annual % discount on avg premium
+    color: 'var(--blue)', monthlyClass: 'monthly-blue',
+  },
+  fiber_cement: {
+    name: 'Fiber Cement', brand: 'HardiePlank',
+    costPerSqft: 10.50,
+    maintPerYear: 0.25,
+    lifespan: 40,
+    insuranceDiscount: 0.03, // 3% annual discount
+    color: 'var(--green)', monthlyClass: 'monthly-green',
+  },
+  engineered_wood: {
+    name: 'Engineered Wood', brand: 'LP SmartSide',
+    costPerSqft: 8.00,
+    maintPerYear: 0.20,
+    lifespan: 30,
+    insuranceDiscount: 0.02, // 2% annual discount
+    color: 'var(--orange)', monthlyClass: 'monthly-orange',
+  },
+};
+
+const REMOVAL_COST = {
+  none: 0, wood: 2.00, vinyl: 1.50, aluminum: 1.75, fiber_cement: 2.50,
+};
+
+const AVG_ANNUAL_INSURANCE = 1800;
+
+function estimateWallArea(sqft) {
+  const perimeter = Math.sqrt(sqft) * 4 * 1.1;
+  const wallHeight = 9;
+  const grossWall = perimeter * wallHeight;
+  return Math.round(grossWall * 0.85); // subtract windows/doors
+}
+
+function calculate() {
+  const sqft = parseInt($('sqft').value) || 2000;
+  const currentSiding = $('currentSiding').value;
+  const wallArea = estimateWallArea(sqft);
+  const removalCost = REMOVAL_COST[currentSiding] * wallArea;
+
+  const options = ['vinyl', 'fiber_cement', 'engineered_wood'];
+  const results = {};
+
+  options.forEach(key => {
+    const s = SIDING[key];
+    const installCost = Math.round(s.costPerSqft * wallArea + removalCost);
+    const annualMaint = Math.round(s.maintPerYear * wallArea);
+    const totalMaint = annualMaint * 20;
+
+    // Replacement within 20 years
+    const replacements = Math.max(0, Math.floor(20 / s.lifespan));
+    const replaceCost = replacements * Math.round(s.costPerSqft * wallArea);
+
+    const annualInsuranceSaving = Math.round(AVG_ANNUAL_INSURANCE * s.insuranceDiscount);
+    const totalInsuranceSaving = annualInsuranceSaving * 20;
+
+    const totalCost = installCost + totalMaint + replaceCost - totalInsuranceSaving;
+    const costPerYear = Math.round(totalCost / 20);
+    const monthlyFinanced = Math.round(installCost / 120); // 10-year financing
+
+    results[key] = {
+      ...s, installCost, annualMaint, totalMaint, replacements, replaceCost,
+      annualInsuranceSaving, totalInsuranceSaving, totalCost, costPerYear, monthlyFinanced, wallArea,
+    };
+  });
+
+  // Find winner
+  const winner = options.reduce((a, b) => results[a].totalCost < results[b].totalCost ? a : b);
+
+  renderCards(results, winner, options);
+  renderChart(results, options);
+  $('results').style.display = 'block';
+  $('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function fmt(n) { return '$' + n.toLocaleString(); }
+
+function renderCards(results, winner, options) {
+  const grid = $('compareGrid');
+  grid.innerHTML = options.map(key => {
+    const r = results[key];
+    const isWinner = key === winner;
+    return `<div class="option-card${isWinner ? ' winner' : ''}">
+      ${isWinner ? '<div class="winner-badge">Best Value</div>' : ''}
+      <div class="option-name">${r.name}</div>
+      <div class="option-brand">${r.brand}</div>
+      <div class="option-total">${fmt(r.totalCost)}</div>
+      <div class="option-total-label">20-year total cost</div>
+      <div class="option-detail">
+        <div class="detail-row"><span class="detail-label">Wall area</span><span class="detail-value">${r.wallArea.toLocaleString()} sq ft</span></div>
+        <div class="detail-row"><span class="detail-label">Installation</span><span class="detail-value">${fmt(r.installCost)}</span></div>
+        <div class="detail-row"><span class="detail-label">Annual maintenance</span><span class="detail-value">${fmt(r.annualMaint)}/yr</span></div>
+        <div class="detail-row"><span class="detail-label">20-year maintenance</span><span class="detail-value">${fmt(r.totalMaint)}</span></div>
+        ${r.replacements > 0 ? `<div class="detail-row"><span class="detail-label">Replacement (${r.replacements}x)</span><span class="detail-value">${fmt(r.replaceCost)}</span></div>` : ''}
+        <div class="detail-row"><span class="detail-label">Insurance savings</span><span class="detail-value" style="color:var(--green)">${r.totalInsuranceSaving > 0 ? '-' + fmt(r.totalInsuranceSaving) : 'None'}</span></div>
+        <div class="detail-row"><span class="detail-label">Lifespan</span><span class="detail-value">${r.lifespan} years</span></div>
+        <div class="detail-row"><span class="detail-label">Cost per year</span><span class="detail-value">${fmt(r.costPerYear)}/yr</span></div>
+      </div>
+      <div class="option-monthly ${r.monthlyClass}">~${fmt(r.monthlyFinanced)}/mo if financed (10yr)</div>
+    </div>`;
+  }).join('');
+}
+
+function renderChart(results, options) {
+  const maxTotal = Math.max(...options.map(k => results[k].installCost + results[k].totalMaint));
+  const chart = $('chart');
+
+  chart.innerHTML = options.map(key => {
+    const r = results[key];
+    const installH = (r.installCost / maxTotal) * 170;
+    const maintH = (r.totalMaint / maxTotal) * 170;
+    const insH = (r.totalInsuranceSaving / maxTotal) * 170;
+    return `<div class="bar-group">
+      <div class="bar-amount">${fmt(r.totalCost)}</div>
+      <div class="bar-stack">
+        <div class="bar-seg bar-maint" style="height:${maintH}px" title="Maintenance: ${fmt(r.totalMaint)}"></div>
+        <div class="bar-seg bar-install" style="height:${installH}px" title="Install: ${fmt(r.installCost)}"></div>
+      </div>
+      <div class="bar-label">${r.name}</div>
+    </div>`;
+  }).join('');
+}
+
+// Auto-calculate on load
+calculate();
+</script>
+
+</body>
+</html>
